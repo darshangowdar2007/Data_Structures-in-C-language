@@ -3,83 +3,96 @@
 
 struct Node {
     int data;
-    struct Node *next;
+    struct Node* next;
 };
 
-void push(struct Node** head_ref, int new_data) {
-    struct Node* new_node = (struct Node*)malloc(sizeof(struct Node));
-    new_node->data = new_data;
-    new_node->next = (*head_ref);
-    (*head_ref) = new_node;
+struct Node* head = NULL;
+
+struct Node* createNode(int data) {
+    struct Node* newNode = (struct Node*)malloc(sizeof(struct Node));
+    newNode->data = data;
+    newNode->next = NULL;
+    return newNode;
 }
 
-void ins_at_pos_n(struct Node** head_ref, int data, int position) {
-    struct Node *ptr = (struct Node*)malloc(sizeof(struct Node));
-    ptr->data = data;
-    int i;
-    struct Node *temp = *head_ref;
-    if (position == 1) {
-        ptr->next = temp;
-        *head_ref = ptr;
+void insertFirst(int data) {
+    struct Node* newNode = createNode(data);
+    newNode->next = head;
+    head = newNode;
+}
+
+void insertEnd(int data) {
+    struct Node* newNode = createNode(data);
+    if (head == NULL) {
+        head = newNode;
         return;
     }
-    for (i = 1; i < position - 1 && temp != NULL; i++) {
+    struct Node* temp = head;
+    while (temp->next != NULL) temp = temp->next;
+    temp->next = newNode;
+}
+
+void insertAtPos(int data, int pos) {
+    if (pos == 1) {
+        insertFirst(data);
+        return;
+    }
+    struct Node* newNode = createNode(data);
+    struct Node* temp = head;
+    for (int i = 1; i < pos - 1 && temp != NULL; i++) {
         temp = temp->next;
     }
     if (temp == NULL) {
-        printf("\nCannot insert at position %d (Out of bounds)\n", position);
-        free(ptr);
-        return;
+        printf("Position out of range!\n");
+        free(newNode);
+    } else {
+        newNode->next = temp->next;
+        temp->next = newNode;
     }
-    ptr->next = temp->next;
-    temp->next = ptr;
 }
 
-void append(struct Node** head_ref, int new_data) {
-    struct Node* new_node = (struct Node*)malloc(sizeof(struct Node));
-    struct Node *last = *head_ref;
-    new_node->data = new_data;
-    new_node->next = NULL;
-    if (*head_ref == NULL) {
-        *head_ref = new_node;
+void display() {
+    if (head == NULL) {
+        printf("List is empty.\n");
         return;
     }
-    while (last->next != NULL) {
-        last = last->next;
-    }
-    last->next = new_node;
-    return;
-}
-
-void printList(struct Node *node) {
-    if (node == NULL) {
-        printf("Empty List\n");
-        return;
-    }
-    while (node != NULL) {
-        printf("%d -> ", node->data);
-        node = node->next;
+    struct Node* temp = head;
+    printf("Linked List: ");
+    while (temp != NULL) {
+        printf("%d -> ", temp->data);
+        temp = temp->next;
     }
     printf("NULL\n");
 }
 
 int main() {
-    struct Node* head = NULL;
-    printf("--- Singly Linked List: Insertion Operations ---\n");
-    append(&head, 6);
-    printf("After appending 6: ");
-    printList(head);
-    push(&head, 7);
-    printf("After pushing 7 at beginning: ");
-    printList(head);
-    push(&head, 1);
-    printf("After pushing 1 at beginning: ");
-    printList(head);
-    append(&head, 4);
-    printf("After appending 4 at end: ");
-    printList(head);
-    ins_at_pos_n(&head, 15, 3);
-    printf("After inserting 15 at position 3: ");
-    printList(head);
+    int choice, data, pos, n;
+    while (1) {
+        printf("\n--- SLL INSERTION MENU ---\n1. Create List\n2. Insert First\n3. Insert at Position\n4. Insert End\n5. Display\n6. Exit\nChoice: ");
+        scanf("%d", &choice);
+        switch (choice) {
+            case 1:
+                printf("How many nodes? ");
+                scanf("%d", &n);
+                for (int i = 0; i < n; i++) {
+                    printf("Enter data %d: ", i + 1);
+                    scanf("%d", &data);
+                    insertEnd(data);
+                }
+                break;
+            case 2:
+                printf("Enter data: "); scanf("%d", &data);
+                insertFirst(data); break;
+            case 3:
+                printf("Enter data and position: "); scanf("%d %d", &data, &pos);
+                insertAtPos(data, pos); break;
+            case 4:
+                printf("Enter data: "); scanf("%d", &data);
+                insertEnd(data); break;
+            case 5: display(); break;
+            case 6: exit(0);
+            default: printf("Invalid choice!\n");
+        }
+    }
     return 0;
 }
